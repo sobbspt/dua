@@ -1,0 +1,15 @@
+{
+  "name": "ดุอาประจำวัน",
+  "short_name": "ดุอา",
+  "description": "ดุอาจากอัลกุรอานและหะดีษ พร้อมความหมายและคำอ่านภาษาไทย",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffcf4",
+  "theme_color": "#fffcf4",
+  "lang": "th",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
