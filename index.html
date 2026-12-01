@@ -133,6 +133,24 @@ h1{font:700 clamp(28px,6vw,40px)/1.15 "Noto Serif Thai",serif;margin:0 0 8px;tex
 .qnum{--c:5px;flex:none;clip-path:var(--ch);background:var(--coffer);color:var(--blued);font-size:12px;font-weight:700;padding:1px 7px;font-variant-numeric:tabular-nums}
 .qfn{display:none;font-size:13px;color:var(--soft);margin:6px 0 0;padding-inline-start:12px;border-inline-start:2px solid var(--plaster)}
 .qcred{line-height:1.6}
+.rnd{--c:14px;clip-path:var(--ch);background:var(--paper);box-shadow:inset 0 0 0 1px var(--plaster);padding:14px 14px 12px;margin:8px 0 14px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.rh b{font-size:17px}.rh small{color:var(--soft);font-size:13px}
+.rnd .cont{margin:0 0 10px}
+.pbar{height:10px;background:var(--coffer);box-shadow:inset 0 0 0 1px var(--plaster);overflow:hidden}.pbar i{display:block;height:100%;background-color:var(--blue);background-image:var(--spk)}
+.rnd .pk-s{margin:6px 0 10px}
+.rbtn{display:flex;gap:8px;flex-wrap:wrap}.rbtn button{background:var(--coffer);font-size:14px}.rbtn button:disabled{opacity:.5;cursor:default}
+.rbtn button.warn{background:#a3001b;color:#fff}
+.rlog{list-style:none;margin:10px 0 0;padding:0;max-height:320px;overflow:auto;border-top:1px solid var(--plaster)}
+.rlog a{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--plaster);color:var(--ink);text-decoration:none;min-height:44px;align-items:center}
+.rlog small{color:var(--soft);font-size:13px;white-space:nowrap}
+.rpast{margin-top:10px}.rpast summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.rpast ul{list-style:none;margin:0;padding:0}.rpast li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--plaster)}.rpast small{color:var(--soft);font-size:13px}.rpast a{color:var(--blued)}
+.qact{display:flex;justify-content:flex-end;margin-top:8px}
+.qbm{--c:7px;background:var(--coffer);font-size:13px;min-height:40px;padding:0 12px;color:var(--blued)}
+.qv.qmark{box-shadow:inset 4px 0 0 var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--paper))}
+.qv.qmark .qbm{background-color:var(--blued);background-image:var(--spk);color:#fff}
+.qv.flash{animation:fl 2s ease-out}@keyframes fl{from{background:color-mix(in srgb,var(--blue) 25%,var(--paper))}}
+@media(prefers-reduced-motion:reduce){.qv.flash{animation:none}}
 .tjbar{display:flex;justify-content:center;margin:0 0 10px}
 .tjbar button{--c:9px;background:var(--coffer);font-weight:600;padding:0 18px}
 .tjbar button[aria-pressed=true]{background-color:var(--blued);background-image:var(--spk);color:#fff}
@@ -554,6 +572,32 @@ function paintTJ(v){v.querySelectorAll('.qv').forEach(el=>{const s=+el.dataset.s
   const cp=[...txt];let h='',pos=0;for(let i=0;i<runs.length;i+=3){const st=runs[i],en=runs[i+1],c=runs[i+2];if(st>pos)h+=esc(cp.slice(pos,st).join(''));h+=`<span class="tj${c}">${esc(cp.slice(st,en).join(''))}</span>`;pos=en}
   h+=esc(cp.slice(pos).join(''));tx.innerHTML=h})}
 let Q=null,qLoading=null,qToken=0,pendingAyah=0,qObs=null;
+const JUZ=[0,148,259,384,516,640,750,899,1041,1200,1328,1478,1648,1802,2029,2214,2483,2673,2875,3214,3385,3563,3732,4089,4264,4510,4705,5104,5241,5672];
+let PRE=null;const gidx=(s,a)=>{if(!PRE){PRE=[0];Q.forEach(c=>PRE.push(PRE[PRE.length-1]+c[3].length))}return PRE[s-1]+a-1};
+const juzOf=g=>{let j=0;while(j<29&&JUZ[j+1]<=g)j++;return j+1};
+const fmtT=t=>{try{return new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function getR(){let r=null;try{r=JSON.parse(store.get('qrounds',''))}catch(e){}if(!r||!Array.isArray(r.rounds)||!r.rounds.length){r={active:1,rounds:[{id:1,start:Date.now(),last:null,log:[]}]}}return r}
+const saveR=r=>store.set('qrounds',JSON.stringify(r));
+const curR=r=>r.rounds.find(x=>x.id===r.active)||r.rounds[r.rounds.length-1];
+const posLabel=(s,a)=>`${sName(s)} ${s}:${a}`;
+function markAyah(s,a){const r=getR(),c=curR(r),t=Date.now();c.last={s,a,t};
+  if(c.log[0]&&c.log[0].s===s&&c.log[0].a===a)c.log[0].t=t;else c.log.unshift({s,a,t});c.log=c.log.slice(0,300);saveR(r);return c}
+function roundPanel(){const r=getR(),c=curR(r),past=r.rounds.filter(x=>x!==c).reverse();
+  let h=`<div class="rnd"><div class="rh"><b>การอ่านรอบที่ ${c.id}</b><small>เริ่ม ${fmtT(c.start)}</small></div>`;
+  if(c.last&&Q){const g=gidx(c.last.s,c.last.a),pc=((g+1)/6236*100);
+    h+=`<a class="cont" href="#quran-${c.last.s}" data-a="${c.last.a}"><small>อ่านต่อจากจุดล่าสุด · บันทึก ${fmtT(c.last.t)}</small><b>${esc(posLabel(c.last.s,c.last.a))} · ญุซอ์ที่ ${juzOf(g)}</b></a>
+     <div class="pbar" role="img" aria-label="อ่านไปแล้ว ${pc.toFixed(1)} เปอร์เซ็นต์"><i style="width:${pc.toFixed(2)}%"></i></div>
+     <p class="pk-s">อ่านถึงอายะฮ์ที่ ${(g+1).toLocaleString()} จาก 6,236 (${pc.toFixed(1)}% ของทั้งเล่ม)</p>`}
+  else h+=`<p class="pk-s">ยังไม่ได้คั่นในรอบนี้ เปิดซูเราะฮ์แล้วกด “คั่นถึงตรงนี้” ใต้อายะฮ์ที่อ่านถึง</p>`;
+  h+=`<div class="rbtn"><button id="rLogBtn" aria-expanded="false"${c.log.length?'':' disabled'}>ประวัติรอบนี้ (${c.log.length})</button><button id="rNew">เริ่มรอบใหม่</button></div>
+   <ol class="rlog" id="rLog" hidden>${c.log.map(x=>`<li><a href="#quran-${x.s}" data-a="${x.a}"><span>${esc(posLabel(x.s,x.a))}</span><small>${fmtT(x.t)}</small></a></li>`).join('')}</ol>`;
+  if(past.length)h+=`<details class="rpast"><summary>รอบก่อนหน้า (${past.length})</summary><ul>${past.map(x=>`<li><b>รอบที่ ${x.id}</b><small>${fmtT(x.start)}${x.end?' – '+fmtT(x.end):''}</small>${x.last?`<a href="#quran-${x.last.s}" data-a="${x.last.a}">อ่านสุดที่ ${esc(posLabel(x.last.s,x.last.a))}</a>`:'<span>ยังไม่ได้คั่น</span>'}</li>`).join('')}</ul></details>`;
+  return h+'</div>'}
+function bindRound(v){
+  v.querySelectorAll('.rnd a[data-a]').forEach(a=>a.addEventListener('click',()=>{pendingAyah=+a.dataset.a}));
+  const lb=$('rLogBtn');if(lb)lb.onclick=()=>{const l=$('rLog');l.hidden=!l.hidden;lb.setAttribute('aria-expanded',!l.hidden)};
+  const nb=$('rNew');let arm=false,tm2;if(nb)nb.onclick=()=>{if(!arm){arm=true;nb.textContent='แตะอีกครั้งเพื่อยืนยัน';nb.classList.add('warn');clearTimeout(tm2);tm2=setTimeout(()=>{arm=false;nb.textContent='เริ่มรอบใหม่';nb.classList.remove('warn')},4000);return}
+    const r=getR(),c=curR(r);c.end=Date.now();const id=Math.max(...r.rounds.map(x=>x.id))+1;r.rounds.push({id,start:Date.now(),last:null,log:[]});r.active=id;saveR(r);say('เริ่มการอ่านรอบที่ '+id);quranIndex()}}
 const loadQ=()=>qLoading||(qLoading=fetch('quran-ar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>Q=d).catch(e=>{qLoading=null;throw e}));
 const thCache={};
 async function fetchTh(s){
@@ -571,10 +615,9 @@ const sName=s=>thName[s]||Q[s-1][1];
 function qBar(txt,cnt){$('qSumT').textContent=txt;$('qSumC').textContent=cnt||''}
 function quranIndex(){
   qBar('อัลกุรอาน','114 ซูเราะฮ์');
-  let last=null;try{last=JSON.parse(store.get('qlast',''))}catch(e){}
   const v=$('quranView');
   v.innerHTML=`<section class="picker"><div class="pk-h"><h2>อ่านอัลกุรอาน</h2></div>
-   ${last&&Q?`<a class="cont" href="#quran-${last.s}" data-a="${last.a}"><small>อ่านต่อจากครั้งก่อน</small><b>${esc(sName(last.s))} · อายะฮ์ ${last.a}</b></a>`:''}
+   <div id="rPanel">${roundPanel()}</div>
    <p class="pk-s">ซูเราะฮ์และอายะฮ์ที่อ่านบ่อย</p>
    <div class="pk-g qpop">${popular.map(p=>`<a href="#${p.h}"><b>${p.t}</b><small>${p.w}</small></a>`).join('')}</div>
    <p class="pk-s" style="margin-top:16px">อายะฮ์ที่คอฏีบอ่านในคุฏบะฮ์วันศุกร์</p>
@@ -591,8 +634,8 @@ function quranIndex(){
     const rows=Q.map((c,i)=>({i:i+1,c})).filter(({i,c})=>!q||String(i)===q||(lq&&c[1].toLowerCase().replace(/[^a-z]/g,'').includes(lq))||(thName[i]||'').includes(q)||c[0].includes(q));
     $('qList').innerHTML=rows.length?rows.map(({i,c})=>`<li><a href="#quran-${i}"><span class="qn">${i}</span><span class="qm"><b>${esc(thName[i]||c[1])}</b><small>${thName[i]?esc(c[1])+' · ':''}${c[3].length} อายะฮ์ · ${c[2]?'มักกียะฮ์':'มะดะนียะฮ์'}</small></span><span class="qa" lang="ar">${esc(c[0])}</span></a></li>`).join(''):'<li class="empty">ไม่พบซูเราะฮ์</li>'};
   $('qSearch').addEventListener('input',draw);
-  v.querySelectorAll('.cont').forEach(a=>a.addEventListener('click',()=>{pendingAyah=+a.dataset.a}));
-  loadQ().then(()=>{draw();if(last&&!v.querySelector('.cont'))quranIndex()}).catch(()=>{$('qList').innerHTML='<li class="empty">โหลดตัวบทไม่ได้ ลองรีเฟรชหน้า</li>'});
+  bindRound(v);
+  loadQ().then(()=>{draw();$('rPanel').innerHTML=roundPanel();bindRound(v)}).catch(()=>{$('qList').innerHTML='<li class="empty">โหลดตัวบทไม่ได้ ลองรีเฟรชหน้า</li>'});
 }
 async function quranRead(spec){
   const tok=++qToken;const v=$('quranView');
@@ -617,16 +660,17 @@ async function quranRead(spec){
    <div class="qverses">${verses.map(a=>{const f=fb[spec.s+':'+a];return `<article class="qv" id="v-${spec.s}-${a}" data-s="${spec.s}" data-a="${a}">
      <p class="qar" lang="ar"><span class="qtx">${esc(c[3][a-1])}</span> <span class="qno">﴿${arNum(a)}﴾</span></p>
      ${f?`<p class="tr">${esc(f[0])}</p>`:''}
-     <p class="qth"><span class="qnum">${a}</span><span class="qtt"></span></p><p class="qfn"></p></article>`}).join('')}</div>
+     <p class="qth"><span class="qnum">${a}</span><span class="qtt"></span></p><p class="qfn"></p><div class="qact"><button class="qbm" data-a="${a}">คั่นถึงตรงนี้</button></div></article>`}).join('')}</div>
    <nav class="pn">${spec.w?`<a href="#quran-${spec.s}"><small>อ่านทั้งซูเราะฮ์</small>${esc(sName(spec.s))}</a><a class="nx" href="#quran"><small>กลับ</small>รายชื่อซูเราะฮ์</a>`:`${prev?`<a href="#quran-${prev}"><small>← ซูเราะฮ์ก่อนหน้า</small>${esc(sName(prev))}</a>`:''}${next?`<a class="nx" href="#quran-${next}"><small>ซูเราะฮ์ถัดไป →</small>${esc(sName(next))}</a>`:''}`}</nav>
    <p class="note qcred">ตัวบทอาหรับและฟอนต์: มุศหัฟมะดีนะฮ์ KFGQPC Hafs v3.0 (ศูนย์พิมพ์อัลกุรอานกษัตริย์ฟะฮัด) ผ่าน @quran.ws/text · สีตัจญ์วีด: @quran.ws/tajwid-annotations (CC BY 4.0)<br><span id="qCred">คำแปลไทย: QuranEnc.com · Thai translation (thai_complex) โดยกลุ่มผู้แสวงหาความรู้</span></p>`;
   applyPrefs();
   const tb=$('tjBtn');tb.onclick=async()=>{tjOn=!tjOn;store.set('tj',tjOn?'on':'off');tb.setAttribute('aria-pressed',tjOn);tb.textContent=tjOn?'ซ่อนสีตัจญ์วีด':'แสดงสีตัจญ์วีด';v.querySelector('.tjleg').hidden=!tjOn;
     if(tjOn){tb.disabled=true;try{await loadTJ()}catch(e){say('โหลดข้อมูลตัจญ์วีดไม่ได้')}tb.disabled=false}paintTJ(v)};
   if(tjOn)loadTJ().then(()=>{if(tok===qToken)paintTJ(v)}).catch(()=>{});
-  if(pendingAyah){const el=$('v-'+spec.s+'-'+pendingAyah);pendingAyah=0;if(el)el.scrollIntoView()}else{const y=$('quranView').getBoundingClientRect().top+scrollY-$('bar').offsetHeight-8;if(scrollY>y)scrollTo({top:y})}
-  if(qObs)qObs.disconnect();
-  if(!spec.w){qObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){store.set('qlast',JSON.stringify({s:+e.target.dataset.s,a:+e.target.dataset.a}));break}},{rootMargin:'-90px 0px -70% 0px'});v.querySelectorAll('.qv').forEach(el=>qObs.observe(el))}
+  if(pendingAyah){const el=$('v-'+spec.s+'-'+pendingAyah);pendingAyah=0;if(el){el.scrollIntoView();scrollBy(0,-($('bar').offsetHeight+10));el.classList.add('flash')}}else{const y=$('quranView').getBoundingClientRect().top+scrollY-$('bar').offsetHeight-8;if(scrollY>y)scrollTo({top:y})}
+  const showMark=()=>{const c=curR(getR());v.querySelectorAll('.qv').forEach(el=>{const on=!!(c.last&&c.last.s===+el.dataset.s&&c.last.a===+el.dataset.a);el.classList.toggle('qmark',on);const b=el.querySelector('.qbm');b.textContent=on?'✓ จุดล่าสุดของรอบที่ '+c.id:'คั่นถึงตรงนี้'})};
+  showMark();
+  v.querySelector('.qverses').addEventListener('click',e=>{const b=e.target.closest('.qbm');if(!b)return;const c=markAyah(spec.s,+b.dataset.a);showMark();say('บันทึกรอบที่ '+c.id+': '+posLabel(spec.s,+b.dataset.a))});
   try{const th=await fetchTh(spec.s);if(tok!==qToken)return;
     v.querySelectorAll('.qv').forEach(el=>{const x=th.a[+el.dataset.a];if(!x)return;el.querySelector('.qtt').textContent=x.t;el.querySelector('.qth').style.display='flex';if(x.f){const fn=el.querySelector('.qfn');fn.textContent=x.f;fn.style.display='block'}});
     $('qStat').remove();if(th.v)$('qCred').textContent+=' · เวอร์ชัน '+th.v;
