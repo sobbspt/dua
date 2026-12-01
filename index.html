@@ -106,6 +106,11 @@ h1{font:700 clamp(28px,6vw,40px)/1.15 "Noto Serif Thai",serif;margin:0 0 8px;tex
 .qpop a b{font-weight:600}.qpop a small{color:var(--soft);font-size:13px}
 .qshort{display:flex;flex-wrap:wrap;gap:8px}
 .qkh{display:grid;gap:8px}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mtags button{--c:7px;min-height:40px;font-size:14px;padding:0 12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--plaster)}
+.mtags button[aria-pressed=true]{background-color:var(--blued);background-image:var(--spk);color:#fff;box-shadow:none}
+.mlist .md{font-size:14px;color:var(--ink);margin-top:2px}
+.mlist .mt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.mlist .mt i{font-style:normal;font-size:12px;color:var(--blued);background:var(--coffer);padding:1px 8px}
 .qkh a{--c:10px;clip-path:var(--ch);display:flex;flex-direction:column;background:var(--paper);box-shadow:inset 0 0 0 1px var(--plaster);padding:12px 14px;text-decoration:none;color:var(--ink);line-height:1.4}
 .qkh a b{font-weight:600}.qkh a small{color:var(--soft);font-size:13px}
 .qshort a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--plaster)}
@@ -484,20 +489,38 @@ render();
 /* ---------- Quran ---------- */
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const thName={1:'อัลฟาติหะฮ์',2:'อัลบะเกาะเราะฮ์',3:'อาลิอิมรอน',4:'อันนิซาอ์',16:'อันนะห์ล',33:'อัลอะห์ซาบ',62:'อัลญุมุอะฮ์',63:'อัลมุนาฟิกูน',76:'อัลอินสาน',87:'อัลอะอ์ลา',88:'อัลฆอชิยะฮ์',18:'อัลกะฮ์ฟี',32:'อัสสัจญ์ดะฮ์',36:'ยาสีน',55:'อัรเราะห์มาน',56:'อัลวากิอะฮ์',67:'อัลมุลก์',97:'อัลก็อดร์',103:'อัลอัศร์',108:'อัลเกาษัร',109:'อัลกาฟิรูน',110:'อันนัศร์',112:'อัลอิคลาศ',113:'อัลฟะลัก',114:'อันนาส'};
+const thName={1:'อัลฟาติหะฮ์',2:'อัลบะเกาะเราะฮ์',3:'อาลิอิมรอน',4:'อันนิซาอ์',9:'อัตเตาบะฮ์',17:'อัลอิสรออ์',23:'อัลมุอ์มินูน',24:'อันนูร',25:'อัลฟุรกอน',31:'ลุกมาน',39:'อัซซุมัร',49:'อัลหุญุรอต',59:'อัลหัชร์',65:'อัฏเฏาะลาก',16:'อันนะห์ล',33:'อัลอะห์ซาบ',62:'อัลญุมุอะฮ์',63:'อัลมุนาฟิกูน',76:'อัลอินสาน',87:'อัลอะอ์ลา',88:'อัลฆอชิยะฮ์',18:'อัลกะฮ์ฟี',32:'อัสสัจญ์ดะฮ์',36:'ยาสีน',55:'อัรเราะห์มาน',56:'อัลวากิอะฮ์',67:'อัลมุลก์',97:'อัลก็อดร์',103:'อัลอัศร์',108:'อัลเกาษัร',109:'อัลกาฟิรูน',110:'อันนัศร์',112:'อัลอิคลาศ',113:'อัลฟะลัก',114:'อันนาส'};
 const passages={
  'quran-kursi':{s:2,from:255,to:255,t:'อายะตุลกุรซีย์',w:'อัลบะเกาะเราะฮ์ 2:255'},
  'quran-amanar':{s:2,from:285,to:286,t:'2 อายะฮ์ท้ายอัลบะเกาะเราะฮ์',w:'อัลบะเกาะเราะฮ์ 2:285–286'}};
 const popular=[
  {h:'quran-1',t:'อัลฟาติหะฮ์',w:'7 อายะฮ์'},
- {h:'quran-kursi',t:'อายะตุลกุรซีย์',w:'2:255'},
- {h:'quran-amanar',t:'2 อายะฮ์ท้ายอัลบะเกาะเราะฮ์',w:'2:285–286'},
  {h:'quran-36',t:'ยาสีน',w:'83 อายะฮ์'},
  {h:'quran-18',t:'อัลกะฮ์ฟี',w:'อ่านวันศุกร์'},
  {h:'quran-67',t:'อัลมุลก์',w:'อ่านก่อนนอน'},
  {h:'quran-56',t:'อัลวากิอะฮ์',w:'96 อายะฮ์'},
  {h:'quran-55',t:'อัรเราะห์มาน',w:'78 อายะฮ์'}];
 const shortS=[97,103,108,109,110,112,113,114];
+const meaningful=[
+ {h:'quran-18-1-10',t:'สิบอายะฮ์แรกของอัลกะฮ์ฟี',r:'อัลกะฮ์ฟี 18:1–10',d:'ผู้ที่ท่องจำสิบอายะฮ์แรก จะได้รับการคุ้มครองจากดัจญาล (มุสลิม)',g:['คุ้มครอง','ความประเสริฐ']},
+ {h:'quran-2-255',t:'อายะตุลกุรซีย์',r:'อัลบะเกาะเราะฮ์ 2:255',d:'อายะฮ์ที่ยิ่งใหญ่ที่สุดในอัลกุรอาน (มุสลิม)',g:['คุ้มครอง','ความประเสริฐ','พระนามของอัลลอฮ์']},
+ {h:'quran-2-285-286',t:'2 อายะฮ์ท้ายอัลบะเกาะเราะฮ์',r:'อัลบะเกาะเราะฮ์ 2:285–286',d:'ผู้ใดอ่านในยามค่ำคืน สองอายะฮ์นี้เพียงพอสำหรับเขา (บุคอรีและมุสลิม)',g:['คุ้มครอง','ความประเสริฐ','ดุอา']},
+ {h:'quran-3-190-200',t:'สิบอายะฮ์สุดท้ายของอาลิอิมรอน',r:'อาลิอิมรอน 3:190–200',d:'ใคร่ครวญการสร้างฟ้าและแผ่นดิน ท่านนบี ﷺ อ่านเมื่อตื่นขึ้นกลางดึก (บุคอรี)',g:['ความประเสริฐ','ใคร่ครวญ','ดุอา']},
+ {h:'quran-59-21-24',t:'พระนามอันงดงามท้ายอัลหัชร์',r:'อัลหัชร์ 59:21–24',d:'ความยิ่งใหญ่ของอัลกุรอาน และพระนามของอัลลอฮ์หลายพระนาม',g:['พระนามของอัลลอฮ์','ใคร่ครวญ']},
+ {h:'quran-24-35',t:'อายะฮ์แห่งรัศมี',r:'อันนูร 24:35',d:'อัลลอฮ์คือรัศมีแห่งชั้นฟ้าและแผ่นดิน',g:['พระนามของอัลลอฮ์','ใคร่ครวญ']},
+ {h:'quran-3-26-27',t:'กุลิลลอฮุมมะ มาลิกัล มุลก์',r:'อาลิอิมรอน 3:26–27',d:'อำนาจ เกียรติ และริซกีอยู่ในพระหัตถ์ของอัลลอฮ์',g:['พระนามของอัลลอฮ์','ริซกี']},
+ {h:'quran-2-152-157',t:'ความอดทนและการกลับคืนสู่อัลลอฮ์',r:'อัลบะเกาะเราะฮ์ 2:152–157',d:'จงรำลึกถึงข้า ข้าจะรำลึกถึงเจ้า และข่าวดีแก่ผู้อดทนที่กล่าว “อินนาลิลลาฮ์…”',g:['ความอดทน','ความหวัง']},
+ {h:'quran-2-183-186',t:'การถือศีลอด และ “ข้าอยู่ใกล้”',r:'อัลบะเกาะเราะฮ์ 2:183–186',d:'บัญญัติการถือศีลอด และอัลลอฮ์ทรงตอบรับผู้ขอดุอา',g:['ศีลอด','ดุอา','ความหวัง']},
+ {h:'quran-39-53',t:'อย่าหมดหวังในความเมตตาของอัลลอฮ์',r:'อัซซุมัร 39:53',d:'อัลลอฮ์ทรงอภัยบาปทั้งหมดแก่ผู้กลับตัว',g:['ความหวัง']},
+ {h:'quran-65-2-3',t:'ตักวาและการมอบหมาย',r:'อัฏเฏาะลาก 65:2–3',d:'ผู้ยำเกรงจะได้ทางออก และริซกีจากทางที่ไม่คาดคิด',g:['ริซกี','ความหวัง']},
+ {h:'quran-9-128-129',t:'ท้ายซูเราะฮ์อัตเตาบะฮ์',r:'อัตเตาบะฮ์ 9:128–129',d:'ความห่วงใยของท่านนบี ﷺ ต่อผู้ศรัทธา และ “หัสบิยัลลอฮ์”',g:['ความหวัง']},
+ {h:'quran-2-1-5',t:'คุณลักษณะของผู้ยำเกรง',r:'อัลบะเกาะเราะฮ์ 2:1–5',d:'ศรัทธาในสิ่งเร้นลับ ดำรงละหมาด และใช้จ่ายในทางของอัลลอฮ์',g:['จริยธรรม']},
+ {h:'quran-23-1-11',t:'ผู้ศรัทธาที่ประสบความสำเร็จ',r:'อัลมุอ์มินูน 23:1–11',d:'คุณลักษณะของผู้ที่จะได้รับสวนสวรรค์ฟิรเดาส์',g:['จริยธรรม']},
+ {h:'quran-25-63-77',t:'บ่าวของพระผู้ทรงเมตตา',r:'อัลฟุรกอน 25:63–77',d:'ถ่อมตน ละหมาดกลางคืน ใช้จ่ายพอดี และขอครอบครัวที่เป็นแก้วตา',g:['จริยธรรม','ครอบครัว','ดุอา']},
+ {h:'quran-31-12-19',t:'คำสอนของลุกมานต่อลูก',r:'ลุกมาน 31:12–19',d:'อย่าตั้งภาคี กตัญญูต่อพ่อแม่ ละหมาด อดทน และถ่อมตน',g:['จริยธรรม','ครอบครัว']},
+ {h:'quran-17-23-24',t:'กตัญญูต่อพ่อแม่',r:'อัลอิสรออ์ 17:23–24',d:'ห้ามพูดคำว่า “อุฟ” กับพ่อแม่ และขอดุอาให้ท่านได้รับความเมตตา',g:['ครอบครัว','จริยธรรม','ดุอา']},
+ {h:'quran-49-10-13',t:'ภราดรภาพและมารยาท',r:'อัลหุญุรอต 49:10–13',d:'ผู้ศรัทธาเป็นพี่น้องกัน ห้ามเยาะเย้ย นินทา และสอดแนม',g:['จริยธรรม']}];
+const mTags=[...new Set(meaningful.flatMap(x=>x.g))];let mTag='';
 const khutbah=[
  {h:'quran-3-102',t:'ยาอัยยุฮัลละซีนะ อามะนุตตะกุลลอฮะ หักเกาะ ตุกอติฮ์',w:'อาลิอิมรอน 3:102 · เปิดคุฏบะฮ์'},
  {h:'quran-4-1',t:'ยาอัยยุฮันนาสุตตะกู ร็อบบะกุม',w:'อันนิซาอ์ 4:1 · เปิดคุฏบะฮ์'},
@@ -620,6 +643,9 @@ function quranIndex(){
    <div id="rPanel">${roundPanel()}</div>
    <p class="pk-s">ซูเราะฮ์และอายะฮ์ที่อ่านบ่อย</p>
    <div class="pk-g qpop">${popular.map(p=>`<a href="#${p.h}"><b>${p.t}</b><small>${p.w}</small></a>`).join('')}</div>
+   <p class="pk-s" style="margin-top:16px">ช่วงอายะฮ์ที่มีความหมาย แตะแท็กเพื่อกรองตามหัวข้อ</p>
+   <div class="mtags" role="group" aria-label="กรองตามหัวข้อ"><button data-t="" aria-pressed="true">ทั้งหมด</button>${mTags.map(t=>`<button data-t="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+   <div class="qkh mlist" id="mList"></div>
    <p class="pk-s" style="margin-top:16px">อายะฮ์ที่คอฏีบอ่านในคุฏบะฮ์วันศุกร์</p>
    <div class="qkh">${khutbah.map(p=>`<a href="#${p.h}"><b>${p.t}</b><small>${p.w}</small></a>`).join('')}</div>
    <p class="pk-s" style="margin-top:16px">ซูเราะฮ์ที่ท่านนบี ﷺ อ่านในละหมาดวันศุกร์และวันอีด</p>
@@ -635,6 +661,9 @@ function quranIndex(){
     $('qList').innerHTML=rows.length?rows.map(({i,c})=>`<li><a href="#quran-${i}"><span class="qn">${i}</span><span class="qm"><b>${esc(thName[i]||c[1])}</b><small>${thName[i]?esc(c[1])+' · ':''}${c[3].length} อายะฮ์ · ${c[2]?'มักกียะฮ์':'มะดะนียะฮ์'}</small></span><span class="qa" lang="ar">${esc(c[0])}</span></a></li>`).join(''):'<li class="empty">ไม่พบซูเราะฮ์</li>'};
   $('qSearch').addEventListener('input',draw);
   bindRound(v);
+  const drawM=()=>{$('mList').innerHTML=meaningful.filter(x=>!mTag||x.g.includes(mTag)).map(x=>`<a href="#${x.h}"><b>${x.t}</b><small>${x.r}</small><span class="md">${x.d}</span><span class="mt">${x.g.map(g=>`<i>${g}</i>`).join('')}</span></a>`).join('');
+    v.querySelectorAll('.mtags button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===mTag))};
+  drawM();v.querySelector('.mtags').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mTag=b.dataset.t;drawM()});
   loadQ().then(()=>{draw();$('rPanel').innerHTML=roundPanel();bindRound(v)}).catch(()=>{$('qList').innerHTML='<li class="empty">โหลดตัวบทไม่ได้ ลองรีเฟรชหน้า</li>'});
 }
 async function quranRead(spec){
@@ -690,7 +719,7 @@ function route(){
   if(!isQ)return;
   if(passages[h])return quranRead(passages[h]);
   const r=/^quran-(\d{1,3})-(\d{1,3})(?:-(\d{1,3}))?$/.exec(h);
-  if(r){const s=+r[1],a=+r[2],b=r[3]?+r[3]:a;if(s>=1&&s<=114){const k=khutbah.find(x=>x.h===h);return quranRead({s,from:a,to:b,t:k?k.t:`${thName[s]||'ซูเราะฮ์ '+s} ${s}:${a}${b>a?'–'+b:''}`,w:`${thName[s]||'ซูเราะฮ์ '+s} ${s}:${a}${b>a?'–'+b:''}`})}}
+  if(r){const s=+r[1],a=+r[2],b=r[3]?+r[3]:a;if(s>=1&&s<=114){const k=khutbah.find(x=>x.h===h)||meaningful.find(x=>x.h===h);return quranRead({s,from:a,to:b,t:k?k.t:`${thName[s]||'ซูเราะฮ์ '+s} ${s}:${a}${b>a?'–'+b:''}`,w:k&&k.r?k.r:`${thName[s]||'ซูเราะฮ์ '+s} ${s}:${a}${b>a?'–'+b:''}`})}}
   const m=/^quran-(\d{1,3})$/.exec(h);const s=m?+m[1]:0;
   if(s>=1&&s<=114)return quranRead({s});
   quranIndex();
