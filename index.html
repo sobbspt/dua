@@ -92,7 +92,7 @@ h1{font:700 clamp(28px,6vw,40px)/1.15 "Noto Serif Thai",serif;margin:0 0 8px;tex
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .mode button{background:var(--paper);box-shadow:inset 0 0 0 1px var(--plaster)}
 .then{--c:12px;clip-path:var(--ch);background:var(--coffer);text-align:center;color:var(--blued);font-weight:500;padding:14px 16px;margin:0 0 34px;line-height:1.6}
-@font-face{font-family:"KFGQPC Hafs";src:url(quran-hafs.otf) format("opentype");font-display:swap}
+@font-face{font-family:"KFGQPC Hafs";src:url(quran-hafs.ttf) format("truetype");font-display:swap}
 /* mode switch + quran */
 .modes{--c:9px;flex:none;display:flex;clip-path:var(--ch);background:var(--coffer);padding:3px;gap:2px}
 .modes a{--c:7px;clip-path:var(--ch);min-height:42px;display:grid;place-items:center;padding:0 10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
@@ -133,6 +133,13 @@ h1{font:700 clamp(28px,6vw,40px)/1.15 "Noto Serif Thai",serif;margin:0 0 8px;tex
 .qnum{--c:5px;flex:none;clip-path:var(--ch);background:var(--coffer);color:var(--blued);font-size:12px;font-weight:700;padding:1px 7px;font-variant-numeric:tabular-nums}
 .qfn{display:none;font-size:13px;color:var(--soft);margin:6px 0 0;padding-inline-start:12px;border-inline-start:2px solid var(--plaster)}
 .qcred{line-height:1.6}
+.tjbar{display:flex;justify-content:center;margin:0 0 10px}
+.tjbar button{--c:9px;background:var(--coffer);font-weight:600;padding:0 18px}
+.tjbar button[aria-pressed=true]{background-color:var(--blued);background-image:var(--spk);color:#fff}
+.tjleg{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;color:var(--soft)}
+.tjleg li{display:flex;align-items:center;gap:5px}.tjleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tj0{color:#9aa0a6}.tj1{color:#a3001b}.tj2{color:#e0312b}.tj3{color:#ef7d00}.tj4{color:#b8860b}.tj5{color:#14984a}.tj6{color:#1f7ac4}.tj7{color:#1b3a8a}
+.tjleg .tj0{background:#9aa0a6}.tjleg .tj1{background:#a3001b}.tjleg .tj2{background:#e0312b}.tjleg .tj3{background:#ef7d00}.tjleg .tj4{background:#b8860b}.tjleg .tj5{background:#14984a}.tjleg .tj6{background:#1f7ac4}.tjleg .tj7{background:#1b3a8a}
 @media(max-width:400px){.modes a{padding:0 8px;font-size:14px}.sum-c{display:none}}
 .empty{text-align:center;color:var(--soft);padding:30px 10px}
 .tag{--c:5px;display:inline-block;clip-path:var(--ch);background:var(--coffer);color:var(--blued);font-size:13px;font-weight:600;padding:1px 10px;margin:0 0 8px}
@@ -539,6 +546,13 @@ const fb={
 '114:4':['มิน ชัรริล วัสวาสิล ค็อนนาส','ให้พ้นจากความชั่วของผู้กระซิบกระซาบ ผู้ถอยหนี'],
 '114:5':['อัลละซี ยุวัสวิสุ ฟี ศุดูรินนาส','ผู้กระซิบกระซาบในอกของมนุษย์'],
 '114:6':['มินัล ญินนะติ วันนาส','ทั้งจากญินและมนุษย์']};
+let tjOn=store.get('tj','off')==='on',TJ=null,tjLoading=null;
+const TJL=['ไม่ออกเสียง','มัด 6 หะเราะกะฮ์ (ลาซิม)','มัด 4–5 (วาญิบ)','มัด 2–5 (ญาอิซ)','มัด 2 หะเราะกะฮ์','ฆุนนะฮ์','ก็อลเกาะละฮ์','รออ์ออกเสียงหนา'];
+const loadTJ=()=>tjLoading||(tjLoading=fetch('quran-tj.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TJ=d).catch(e=>{tjLoading=null;throw e}));
+function paintTJ(v){v.querySelectorAll('.qv').forEach(el=>{const s=+el.dataset.s,a=+el.dataset.a,txt=Q[s-1][3][a-1],tx=el.querySelector('.qtx');
+  const runs=tjOn&&TJ?TJ.a[s+':'+a]:null;if(!runs){tx.textContent=txt;return}
+  const cp=[...txt];let h='',pos=0;for(let i=0;i<runs.length;i+=3){const st=runs[i],en=runs[i+1],c=runs[i+2];if(st>pos)h+=esc(cp.slice(pos,st).join(''));h+=`<span class="tj${c}">${esc(cp.slice(st,en).join(''))}</span>`;pos=en}
+  h+=esc(cp.slice(pos).join(''));tx.innerHTML=h})}
 let Q=null,qLoading=null,qToken=0,pendingAyah=0,qObs=null;
 const loadQ=()=>qLoading||(qLoading=fetch('quran-ar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>Q=d).catch(e=>{qLoading=null;throw e}));
 const thCache={};
@@ -595,16 +609,21 @@ async function quranRead(spec){
   v.innerHTML=`<div class="qhead"><div class="spk"><div>
      <p class="qhar" lang="ar">${esc(c[0])}</p><h2>${esc(title)}</h2>
      <p class="qhs">${spec.w?esc(spec.w):`ซูเราะฮ์ที่ ${spec.s} · ${esc(c[1])} · ${c[3].length} อายะฮ์ · ${c[2]?'มักกียะฮ์':'มะดะนียะฮ์'}`}</p></div></div></div>
+   <div class="tjbar"><button id="tjBtn" aria-pressed="${tjOn}">${tjOn?'ซ่อนสีตัจญ์วีด':'แสดงสีตัจญ์วีด'}</button></div>
+   <ul class="tjleg"${tjOn?'':' hidden'}>${TJL.map((x,i)=>`<li><i class="tj${i}"></i>${x}</li>`).join('')}</ul>
    ${hasTr&&!trOn?'<p class="qhint">มีคำอ่านภาษาไทย เปิดได้ที่ปุ่ม Aa</p>':''}
    <p class="qstat" id="qStat">กำลังโหลดคำแปลภาษาไทย…</p>
    ${bism?'<p class="qbism" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>':''}
    <div class="qverses">${verses.map(a=>{const f=fb[spec.s+':'+a];return `<article class="qv" id="v-${spec.s}-${a}" data-s="${spec.s}" data-a="${a}">
-     <p class="qar" lang="ar">${esc(c[3][a-1])} <span class="qno">﴿${arNum(a)}﴾</span></p>
+     <p class="qar" lang="ar"><span class="qtx">${esc(c[3][a-1])}</span> <span class="qno">﴿${arNum(a)}﴾</span></p>
      ${f?`<p class="tr">${esc(f[0])}</p>`:''}
      <p class="qth"><span class="qnum">${a}</span><span class="qtt"></span></p><p class="qfn"></p></article>`}).join('')}</div>
    <nav class="pn">${spec.w?`<a href="#quran-${spec.s}"><small>อ่านทั้งซูเราะฮ์</small>${esc(sName(spec.s))}</a><a class="nx" href="#quran"><small>กลับ</small>รายชื่อซูเราะฮ์</a>`:`${prev?`<a href="#quran-${prev}"><small>← ซูเราะฮ์ก่อนหน้า</small>${esc(sName(prev))}</a>`:''}${next?`<a class="nx" href="#quran-${next}"><small>ซูเราะฮ์ถัดไป →</small>${esc(sName(next))}</a>`:''}`}</nav>
-   <p class="note qcred">ตัวบทอาหรับ: อักษรอุษมานีจาก The Noble Qur'an Encyclopedia (QuranEnc.com) ผ่านชุดข้อมูล quran-json (CC BY-SA 4.0)<br><span id="qCred">คำแปลไทย: QuranEnc.com · Thai translation (thai_complex) โดยกลุ่มผู้แสวงหาความรู้</span></p>`;
+   <p class="note qcred">ตัวบทอาหรับและฟอนต์: มุศหัฟมะดีนะฮ์ KFGQPC Hafs v3.0 (ศูนย์พิมพ์อัลกุรอานกษัตริย์ฟะฮัด) ผ่าน @quran.ws/text · สีตัจญ์วีด: @quran.ws/tajwid-annotations (CC BY 4.0)<br><span id="qCred">คำแปลไทย: QuranEnc.com · Thai translation (thai_complex) โดยกลุ่มผู้แสวงหาความรู้</span></p>`;
   applyPrefs();
+  const tb=$('tjBtn');tb.onclick=async()=>{tjOn=!tjOn;store.set('tj',tjOn?'on':'off');tb.setAttribute('aria-pressed',tjOn);tb.textContent=tjOn?'ซ่อนสีตัจญ์วีด':'แสดงสีตัจญ์วีด';v.querySelector('.tjleg').hidden=!tjOn;
+    if(tjOn){tb.disabled=true;try{await loadTJ()}catch(e){say('โหลดข้อมูลตัจญ์วีดไม่ได้')}tb.disabled=false}paintTJ(v)};
+  if(tjOn)loadTJ().then(()=>{if(tok===qToken)paintTJ(v)}).catch(()=>{});
   if(pendingAyah){const el=$('v-'+spec.s+'-'+pendingAyah);pendingAyah=0;if(el)el.scrollIntoView()}else{const y=$('quranView').getBoundingClientRect().top+scrollY-$('bar').offsetHeight-8;if(scrollY>y)scrollTo({top:y})}
   if(qObs)qObs.disconnect();
   if(!spec.w){qObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){store.set('qlast',JSON.stringify({s:+e.target.dataset.s,a:+e.target.dataset.a}));break}},{rootMargin:'-90px 0px -70% 0px'});v.querySelectorAll('.qv').forEach(el=>qObs.observe(el))}
